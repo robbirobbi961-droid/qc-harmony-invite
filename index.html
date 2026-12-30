@@ -1,0 +1,368 @@
+```html
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QC HARMONY - Offline Tournament MLBB</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Rajdhani (Esports Display Font) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <!-- QRCode.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Rajdhani', 'sans-serif'],
+                    },
+                    colors: {
+                        esport: {
+                            dark: '#050811',
+                            card: '#0B1221',
+                            neon: '#00D2FF',
+                            gold: '#F5C451',
+                            goldDark: '#B88A1E'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050811;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00D2FF;
+        }
+
+        /* Background Grid Pattern */
+        .bg-grid {
+            background-image: 
+                linear-gradient(to right, rgba(0, 210, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 210, 255, 0.04) 1px, transparent 1px);
+            background-size: 36px 36px;
+        }
+
+        /* Glow Effects */
+        .glow-neon {
+            box-shadow: 0 0 25px rgba(0, 210, 255, 0.25);
+        }
+        .glow-gold {
+            box-shadow: 0 0 25px rgba(245, 196, 81, 0.25);
+        }
+        .text-gold-gradient {
+            background: linear-gradient(135deg, #FFF3B0 0%, #F5C451 50%, #C69214 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .text-neon-gradient {
+            background: linear-gradient(135deg, #FFFFFF 0%, #7CE8FF 50%, #00D2FF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Cover Transition */
+        #cover-screen {
+            transition: transform 0.85s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.7s ease;
+        }
+        #cover-screen.opened {
+            transform: translateY(-100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Subtle Reveal Animation */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.7s ease forwards;
+        }
+
+        /* Print Styling for QR Code */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #share-qr-card, #share-qr-card * {
+                visibility: visible;
+            }
+            #share-qr-card {
+                position: fixed;
+                left: 50%;
+                top: 50%;
+                transform: translate(-50%, -50%);
+                width: 100%;
+                max-width: 420px;
+                box-shadow: none !important;
+                border: 2px solid #F5C451 !important;
+                background: #0B1221 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-esport-dark text-white font-sans antialiased overflow-hidden selection:bg-esport-neon selection:text-esport-dark">
+
+    <!-- ========================================== -->
+    <!-- 1. LAYAR PEMBUKA (COVER SCREEN)            -->
+    <!-- ========================================== -->
+    <div id="cover-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-esport-dark bg-grid px-6 text-center overflow-hidden">
+        <!-- Ambient Radial Glows -->
+        <div class="pointer-events-none absolute -top-24 -left-24 w-72 h-72 bg-esport-neon/20 rounded-full blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-24 -right-24 w-72 h-72 bg-esport-gold/15 rounded-full blur-3xl"></div>
+
+        <!-- Ornamental Corner Lines -->
+        <div class="relative z-10 max-w-md w-full border border-esport-gold/30 bg-esport-card/70 backdrop-blur-md rounded-2xl p-8 sm:p-10 glow-neon">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-esport-neon/10 border border-esport-neon/30 text-esport-neon text-xs font-semibold tracking-widest uppercase mb-5">
+                <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
+                Official Invitation
+            </div>
+
+            <p class="font-display text-sm tracking-[0.28em] text-slate-300 uppercase mb-1">Offline Tournament MLBB</p>
+            <h1 class="font-display text-5xl sm:text-6xl font-bold tracking-wider text-gold-gradient leading-none mb-4">
+                QC HARMONY
+            </h1>
+
+            <p class="text-slate-300 text-sm italic leading-relaxed mb-7">
+                "Five players, one goal: outdraft, outplay, and take the crown"
+            </p>
+
+            <div class="flex items-center justify-center gap-4 text-xs text-slate-300 border-y border-slate-700/70 py-3 mb-7">
+                <span class="flex items-center gap-1.5">
+                    <i data-lucide="calendar" class="w-4 h-4 text-esport-neon"></i>
+                    10 Jan 2027
+                </span>
+                <span class="text-slate-600">|</span>
+                <span class="flex items-center gap-1.5">
+                    <i data-lucide="map-pin" class="w-4 h-4 text-esport-gold"></i>
+                    RRQ Arena Bandung
+                </span>
+            </div>
+
+            <button id="open-invitation-btn" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-esport-gold to-esport-goldDark hover:from-yellow-300 hover:to-esport-gold text-esport-dark font-display font-bold text-lg tracking-wider uppercase flex items-center justify-center gap-2.5 transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98] glow-gold cursor-pointer">
+                <i data-lucide="mail-open" class="w-5 h-5"></i>
+                Buka Undangan
+            </button>
+        </div>
+
+        <p class="relative z-10 mt-6 text-[11px] tracking-widest uppercase text-slate-500">Mobile Legends: Bang Bang • Bandung</p>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- KONTEN UTAMA WEBSITE                       -->
+    <!-- ========================================== -->
+    <main id="main-content" class="min-h-screen bg-esport-dark bg-grid relative pb-24">
+        <!-- Ambient Background Orbs -->
+        <div class="pointer-events-none fixed top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-esport-neon/10 rounded-full blur-3xl"></div>
+
+        <!-- Sticky Top Bar -->
+        <header class="sticky top-0 z-30 backdrop-blur-md bg-esport-dark/80 border-b border-slate-800/80">
+            <div class="max-w-lg mx-auto px-5 h-14 flex items-center justify-between">
+                <span class="font-display font-bold text-xl tracking-wider text-gold-gradient">QC HARMONY</span>
+                <a href="#share-qr" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-esport-neon/10 text-esport-neon border border-esport-neon/30 hover:bg-esport-neon hover:text-esport-dark transition flex items-center gap-1.5">
+                    <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+                    QR Website
+                </a>
+            </div>
+        </header>
+
+        <div class="max-w-lg mx-auto px-5 pt-8 space-y-10 relative z-10">
+
+            <!-- HERO SECTION -->
+            <section class="text-center space-y-4">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-900/90 border border-esport-gold/40 text-esport-gold text-xs font-semibold tracking-widest uppercase">
+                    <span class="w-2 h-2 rounded-full bg-esport-neon animate-pulse"></span>
+                    Offline Tournament MLBB
+                </div>
+
+                <h2 class="font-display text-5xl sm:text-6xl font-bold tracking-wider text-gold-gradient leading-none">
+                    QC HARMONY
+                </h2>
+
+                <p class="text-slate-300 text-sm sm:text-base italic max-w-sm mx-auto leading-relaxed">
+                    "Five players, one goal: outdraft, outplay, and take the crown"
+                </p>
+            </section>
+
+            <!-- 2. COUNTDOWN TIMER -->
+            <section id="countdown" class="rounded-2xl bg-esport-card/90 border border-slate-800 p-5 glow-neon">
+                <div class="flex items-center justify-center gap-2 text-xs uppercase tracking-[0.2em] text-esport-neon font-semibold mb-4">
+                    <i data-lucide="timer" class="w-4 h-4"></i>
+                    Menuju Kick-Off Turnamen
+                </div>
+
+                <div class="grid grid-cols-4 gap-2.5 text-center">
+                    <div class="bg-esport-dark/90 border border-slate-800 rounded-xl py-3 px-1">
+                        <div id="cd-days" class="font-display text-3xl sm:text-4xl font-bold text-white leading-none">00</div>
+                        <div class="text-[10px] uppercase tracking-wider text-slate-400 mt-1">Hari</div>
+                    </div>
+                    <div class="bg-esport-dark/90 border border-slate-800 rounded-xl py-3 px-1">
+                        <div id="cd-hours" class="font-display text-3xl sm:text-4xl font-bold text-white leading-none">00</div>
+                        <div class="text-[10px] uppercase tracking-wider text-slate-400 mt-1">Jam</div>
+                    </div>
+                    <div class="bg-esport-dark/90 border border-slate-800 rounded-xl py-3 px-1">
+                        <div id="cd-minutes" class="font-display text-3xl sm:text-4xl font-bold text-white leading-none">00</div>
+                        <div class="text-[10px] uppercase tracking-wider text-slate-400 mt-1">Menit</div>
+                    </div>
+                    <div class="bg-esport-dark/90 border border-esport-gold/30 rounded-xl py-3 px-1">
+                        <div id="cd-seconds" class="font-display text-3xl sm:text-4xl font-bold text-esport-gold leading-none">00</div>
+                        <div class="text-[10px] uppercase tracking-wider text-slate-400 mt-1">Detik</div>
+                    </div>
+                </div>
+                <p id="cd-status" class="text-center text-xs text-slate-400 mt-3">Minggu, 10 Januari 2027 • 09:00 WIB</p>
+            </section>
+
+            <!-- 3. DETAIL ACARA & LOKASI -->
+            <section id="event-details" class="space-y-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="h-5 w-1 bg-esport-gold rounded-full"></div>
+                    <h3 class="font-display text-2xl font-bold tracking-wide uppercase">Detail Acara & Lokasi</h3>
+                </div>
+
+                <div class="rounded-2xl bg-esport-card border border-slate-800 divide-y divide-slate-800/80 overflow-hidden">
+                    <!-- Tanggal -->
+                    <div class="p-4 flex items-start gap-4">
+                        <div class="p-2.5 rounded-xl bg-esport-neon/10 text-esport-neon border border-esport-neon/20 shrink-0">
+                            <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs uppercase tracking-wider text-slate-400">Tanggal</p>
+                            <p class="font-semibold text-white text-base">Minggu, 10 Januari 2027</p>
+                        </div>
+                    </div>
+
+                    <!-- Waktu -->
+                    <div class="p-4 flex items-start gap-4">
+                        <div class="p-2.5 rounded-xl bg-esport-neon/10 text-esport-neon border border-esport-neon/20 shrink-0">
+                            <i data-lucide="clock" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs uppercase tracking-wider text-slate-400">Waktu</p>
+                            <p class="font-semibold text-white text-base">09:00 – 22:00 WIB</p>
+                            <p class="text-xs text-slate-400 mt-0.5">Registrasi ulang peserta dimulai pukul 08:30 WIB</p>
+                        </div>
+                    </div>
+
+                    <!-- Lokasi -->
+                    <div class="p-4 space-y-4">
+                        <div class="flex items-start gap-4">
+                            <div class="p-2.5 rounded-xl bg-esport-gold/10 text-esport-gold border border-esport-gold/25 shrink-0">
+                                <i data-lucide="map-pin" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs uppercase tracking-wider text-slate-400">Lokasi Venue</p>
+                                <p class="font-semibold text-white text-base">RRQ Arena Bandung</p>
+                                <p class="text-xs text-slate-400 mt-0.5">Bandung, Jawa Barat, Indonesia</p>
+                            </div>
+                        </div>
+
+                        <a href="https://www.google.com/maps/search/?api=1&query=RRQ+Arena+Bandung" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 rounded-xl bg-esport-neon/10 hover:bg-esport-neon text-esport-neon hover:text-esport-dark border border-esport-neon/40 font-semibold text-sm flex items-center justify-center gap-2 transition-all duration-200">
+                            <i data-lucide="navigation" class="w-4 h-4"></i>
+                            Buka di Google Maps
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. DAFTAR TIM PESERTA (9 TIM) -->
+            <section id="teams" class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="h-5 w-1 bg-esport-neon rounded-full"></div>
+                        <h3 class="font-display text-2xl font-bold tracking-wide uppercase">Tim Peserta</h3>
+                    </div>
+                    <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-esport-gold border border-slate-700">9 Tim</span>
+                </div>
+
+                <div id="teams-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Diisi secara dinamis oleh JavaScript -->
+                </div>
+            </section>
+
+            <!-- BAGIKAN WEBSITE VIA QR CODE -->
+            <section id="share-qr" class="space-y-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="h-5 w-1 bg-esport-gold rounded-full"></div>
+                    <h3 class="font-display text-2xl font-bold tracking-wide uppercase">Bagikan Website via QR Code</h3>
+                </div>
+
+                <div id="share-qr-card" class="rounded-2xl bg-esport-card border border-slate-800 p-6 text-center space-y-5 glow-gold">
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        Scan QR Code di bawah ini untuk langsung membuka halaman undangan digital <strong class="text-white">QC HARMONY</strong>.
+                    </p>
+
+                    <!-- QR Code Container -->
+                    <div class="inline-block p-3.5 bg-white rounded-2xl shadow-lg">
+                        <div id="website-qrcode"></div>
+                    </div>
+
+                    <!-- Opsional: Input Link Publik -->
+                    <div class="text-left space-y-2 no-print">
+                        <label for="custom-url-input" class="block text-xs font-medium uppercase tracking-wider text-slate-400">
+                            Link Publik / Hosting (Opsional)
+                        </label>
+                        <div class="flex gap-2">
+                            <input type="url" id="custom-url-input" placeholder="https://contoh-domain.com" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-esport-dark border border-slate-700 focus:border-esport-neon focus:outline-none text-white placeholder:text-slate-500 text-xs transition">
+                            <button id="update-qr-btn" type="button" class="px-4 py-2.5 rounded-xl bg-esport-neon/15 hover:bg-esport-neon text-esport-neon hover:text-esport-dark border border-esport-neon/40 font-semibold text-xs transition shrink-0 cursor-pointer">
+                                Perbarui
+                            </button>
+                        </div>
+                        <p id="current-qr-url" class="text-[11px] text-slate-500 truncate"></p>
+                    </div>
+
+                    <!-- Tombol Download QR Code -->
+                    <div class="pt-1 no-print">
+                        <button id="download-qr-btn" type="button" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-esport-gold to-esport-goldDark hover:from-yellow-300 hover:to-esport-gold text-esport-dark font-display font-bold text-lg tracking-wider uppercase flex items-center justify-center gap-2 transition transform active:scale-[0.98] cursor-pointer">
+                            <i data-lucide="download" class="w-5 h-5"></i>
+                            Download QR Code
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FOOTER -->
+            <footer class="text-center pt-4 pb-6 border-t border-slate-800/80 space-y-1">
+                <p class="font-display text-lg font-bold tracking-widest text-gold-gradient">QC HARMONY</p>
+                <p class="text-xs text-slate-500">Offline Tournament Mobile Legends: Bang Bang • 2027</p>
+            </footer>
+        </div>
+    </main>
+
+    <!-- Bottom Floating Navigation (Mobile First) -->
+    <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-2rem)] max-w-sm bg-esport-card/90 backdrop-blur-lg border border-slate-700/80 rounded-2xl px-2 py-1.5 flex items-center justify-around shadow-2xl no-print">
+        <a href="#countdown" class="flex flex-col items-center gap-0.5 px-3 py-1.5 text-slate-300 hover:text-esport-neon transition text-[10px] font-medium">
+            <i data-lucide="timer" class="w-4 h-4"></i>
+            Waktu
+        </a>
+        <a href="#event-details" class="flex flex-col items-center gap-0.5 px-3 py-1.5 text-slate-300 hover:text-esport-neon transition text-[10px] font-medium">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+            Lokasi
+        </a>
+        <a href="#teams" class="flex flex-col items-center gap-0.5 px-3 py-1.5 text-slate-300 hover:text-esport-neon transition text-[10px] font-medium">
+            <i data-lucide="users" class="w-4 h-4"></i>
+            Tim
+        </a>
+        <a href="#share-qr" class="flex flex-col items-center gap-0.5 px-3 py-1.5 text-esport-gold hover:text-yellow-300 transition text-[10px] font-semibold">
